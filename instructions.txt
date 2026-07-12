@@ -1,0 +1,141 @@
+HOME EXPENSES TRACKER - INSTRUCTIONS
+======================================
+
+LOCATION:
+  ~/Desktop/home-expenses/
+
+FILES:
+  main.py      - CLI entry point
+  server.py    - Web server (browser interface)
+  models.py    - Database layer (SQLite)
+  cli.py       - CLI commands
+
+DATA:
+  Stored at ~/.home_expenses/expenses.db (auto-created)
+
+----------------------------------------------------------------------
+1. CLI MODE
+----------------------------------------------------------------------
+
+  Run:  python3 ~/Desktop/home-expenses/main.py <command> [options]
+
+  Commands:
+    add <amount> <category> [-d description] [--date YYYY-MM-DD]
+        Add an expense. Category must match an existing category
+        (case-sensitive). Date defaults to today.
+
+    list (or ls) [--category CAT] [--from DATE] [--to DATE]
+                 [--limit N] [--sort-by date|amount|category]
+                 [--sort-dir asc|desc]
+        List expenses with optional filters and sorting.
+
+    get <id>
+        Show details of a single expense.
+
+    update <id> [--amount N] [--category CAT]
+                [--description TEXT] [--date DATE]
+        Update fields of an expense.
+
+    delete (or rm) <id>
+        Delete an expense by ID.
+
+    summary (or sum) [--category CAT] [--from DATE] [--to DATE]
+        Show overview, breakdown by category, and breakdown by month.
+
+    categories (or cats)
+        List all available categories.
+
+    add-category <name>
+        Add a new category.
+
+  Quick start:
+    python3 ~/Desktop/home-expenses/main.py add 25.50 "Food & Groceries" -d "Lunch"
+    python3 ~/Desktop/home-expenses/main.py add 1200 "Rent" --date 2026-07-01
+    python3 ~/Desktop/home-expenses/main.py list
+    python3 ~/Desktop/home-expenses/main.py summary
+
+  Tip: Create an alias to save typing:
+    alias expenses="python3 ~/Desktop/home-expenses/main.py"
+    expenses add 15 "Entertainment" -d "Movie ticket"
+
+----------------------------------------------------------------------
+2. BROWSER (WEB) MODE
+----------------------------------------------------------------------
+
+  Run:  python3 ~/Desktop/home-expenses/server.py
+
+  Then open in your browser:  http://localhost:8080
+
+  To use a different port:
+    python3 ~/Desktop/home-expenses/server.py 9090
+    # Then open http://localhost:9090
+
+  The web interface has three tabs:
+    - Expenses:  list, filter by date/category, edit, delete
+    - Summary:   overview stats, breakdown by category and month
+    - Add:       add a new expense via form
+
+  All data is saved automatically to the same SQLite database.
+
+----------------------------------------------------------------------
+3. REQUIREMENTS
+----------------------------------------------------------------------
+
+  - Python 3.8+ (no external packages needed)
+  - Uses only Python standard library (sqlite3, http.server, argparse)
+
+----------------------------------------------------------------------
+4. DEFAULT CATEGORIES
+----------------------------------------------------------------------
+
+  Food & Groceries, Rent, Utilities, Transportation,
+  Healthcare, Entertainment, Shopping, Insurance,
+  Education, Savings, Other
+
+  Add more with: python3 main.py add-category "CategoryName"
+
+----------------------------------------------------------------------
+5. NOTES
+----------------------------------------------------------------------
+
+  - Amounts must be positive numbers.
+  - Dates must be in YYYY-MM-DD format.
+   - The database file is at ~/.home_expenses/expenses.db.
+   - Delete the DB file to reset all data.
+
+----------------------------------------------------------------------
+6. BACKUP & RESTORE
+----------------------------------------------------------------------
+
+  CLI:
+    python3 main.py backup [-n NAME]        Create a backup
+    python3 main.py list-backups (or backups)  List backups
+    python3 main.py restore <filename>      Restore from a backup
+
+  Web (Settings tab ⚙️):
+    - Click "Create Backup" to save a snapshot
+    - Click "Restore" next to any backup to revert
+    - After restoring, click "Reload Page"
+
+  Backups are stored at ~/.home_expenses/backups/
+
+----------------------------------------------------------------------
+7. ACCESS FROM OTHER DEVICES (HOME NETWORK)
+----------------------------------------------------------------------
+
+  The server listens on all network interfaces (0.0.0.0), so any
+  device on the same WiFi can connect.
+
+  1. Find your computer's local IP:
+       hostname -I | awk '{print $1}'
+     (typically something like 192.168.x.x)
+
+  2. Start the server:
+       python3 ~/Desktop/home-expenses/server.py
+
+  3. On your phone/tablet/laptop, open a browser and go to:
+       http://<ip-address>:8080
+     Example: http://192.168.1.42:8080
+
+  Note: Your server must keep running for other devices to access it.
+  Press Ctrl+C to stop the server.
